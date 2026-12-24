@@ -80,6 +80,11 @@ function LatestDropCard({
             }`}
           />
         ))}
+        {product.isSoldOut && (
+          <span className="absolute top-2.5 left-2.5 z-20 px-2.5 py-1 rounded-full bg-[#1A1A1A] text-[#FAF8F5] text-[9px] font-label font-bold uppercase tracking-widest">
+            Sold Out
+          </span>
+        )}
         <button
           type="button"
           onClick={(e) => {
@@ -108,14 +113,16 @@ function LatestDropCard({
           </button>
           <button
             type="button"
+            disabled={product.isSoldOut}
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
+              if (product.isSoldOut) return;
               onAddToCart(product);
             }}
-            className="pointer-events-auto p-3 bg-white rounded-full text-black hover:bg-neutral-100 shadow-lg"
-            title="Add to Cart"
-            aria-label="Add to Cart"
+            className="pointer-events-auto p-3 bg-white rounded-full text-black hover:bg-neutral-100 shadow-lg disabled:opacity-40 disabled:cursor-not-allowed"
+            title={product.isSoldOut ? "Sold Out" : "Add to Cart"}
+            aria-label={product.isSoldOut ? "Sold Out" : "Add to Cart"}
           >
             <ShoppingBag className="w-4 h-4" />
           </button>

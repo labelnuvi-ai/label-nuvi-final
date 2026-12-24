@@ -51,6 +51,7 @@ export function ProductCard({ product }: ProductCardProps) {
   const handleQuickAdd = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    if (product.isSoldOut) return;
     addItem(product, product.colors[0], product.sizes[0] || "S", 1);
     setAddedSuccess(true);
   };
@@ -85,6 +86,12 @@ export function ProductCard({ product }: ProductCardProps) {
           />
         ))}
 
+        {product.isSoldOut && (
+          <span className="absolute top-4 left-4 z-20 px-2.5 py-1 rounded-full bg-[#1A1A1A] text-[#FAF8F5] text-[9px] font-label font-bold uppercase tracking-widest">
+            Sold Out
+          </span>
+        )}
+
         {/* Wishlist Heart */}
         <button
           type="button"
@@ -116,8 +123,9 @@ export function ProductCard({ product }: ProductCardProps) {
         <button
           type="button"
           onClick={handleQuickAdd}
-          className="relative z-20 w-7 h-7 rounded-full bg-[#FAF8F5] text-[#1A1A1A] hover:bg-[#1A1A1A] hover:text-[#FAF8F5] transition-colors flex items-center justify-center shrink-0"
-          aria-label="Quick add"
+          disabled={product.isSoldOut}
+          className="relative z-20 w-7 h-7 rounded-full bg-[#FAF8F5] text-[#1A1A1A] hover:bg-[#1A1A1A] hover:text-[#FAF8F5] transition-colors flex items-center justify-center shrink-0 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#FAF8F5] disabled:hover:text-[#1A1A1A]"
+          aria-label={product.isSoldOut ? "Sold out" : "Quick add"}
         >
           {addedSuccess ? <Check className="w-3.5 h-3.5 text-green-600" /> : <Plus className="w-3.5 h-3.5 stroke-[1.5]" />}
         </button>

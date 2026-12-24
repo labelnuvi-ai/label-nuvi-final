@@ -44,9 +44,9 @@ export interface Product {
   images: string[];
   colors: ProductColor[];
   sizes: ProductSize[];
-  categoryId: string;
+  categoryId?: string | null;
   categoryName: string;
-  collectionId?: string;
+  collectionId?: string | null;
   collectionName?: string;
   rating: number;
   reviewsCount: number;
