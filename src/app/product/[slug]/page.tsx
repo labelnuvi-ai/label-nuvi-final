@@ -71,6 +71,7 @@ export default function ProductDetailPage({ params }: ProductPageProps) {
   const relatedProducts = products.filter((p) => p.id !== product.id).slice(0, 4);
 
   const handleAddToCart = () => {
+    if (product.isSoldOut) return;
     if (!selectedSize) {
       setSizeError(true);
       return;
@@ -241,6 +242,11 @@ export default function ProductDetailPage({ params }: ProductPageProps) {
                   ₹{product.price.toFixed(2)}
                 </span>
               )}
+              {product.isSoldOut && (
+                <span className="px-3 py-1 rounded-full bg-[#1A1A1A] text-[#FAF8F5] text-[10px] font-label font-bold uppercase tracking-widest">
+                  Sold Out
+                </span>
+              )}
             </div>
           </div>
 
@@ -311,10 +317,17 @@ export default function ProductDetailPage({ params }: ProductPageProps) {
           <div className="flex flex-col sm:flex-row gap-3 pt-2">
             <button
               onClick={handleAddToCart}
-              className="flex-1 bg-black text-white text-xs font-label uppercase tracking-[0.25em] py-4 px-6 font-semibold rounded-full hover:bg-[#C8A46B] transition-colors flex items-center justify-center space-x-2"
+              disabled={product.isSoldOut}
+              className="flex-1 bg-black text-white text-xs font-label uppercase tracking-[0.25em] py-4 px-6 font-semibold rounded-full hover:bg-[#C8A46B] transition-colors flex items-center justify-center space-x-2 disabled:bg-neutral-300 disabled:text-neutral-600 disabled:cursor-not-allowed"
             >
               <ShoppingBag className="w-4 h-4 stroke-[1.2]" />
-              <span>{addedSuccess ? "ADDED TO BAG" : "ADD TO SHOPPING BAG"}</span>
+              <span>
+                {product.isSoldOut
+                  ? "SOLD OUT"
+                  : addedSuccess
+                  ? "ADDED TO BAG"
+                  : "ADD TO SHOPPING BAG"}
+              </span>
             </button>
             
             <button
@@ -363,7 +376,7 @@ export default function ProductDetailPage({ params }: ProductPageProps) {
                 <div className="mt-3 text-neutral-600 space-y-3 font-sans font-light leading-relaxed">
                   <div className="flex items-start space-x-2">
                     <Truck className="w-4 h-4 text-neutral-400 mt-0.5" />
-                    <p>Complimentary global express shipping on all couture orders above ₹300.</p>
+                    <p>Complimentary global express shipping on all couture orders above ₹5999.</p>
                   </div>
                   <div className="flex items-start space-x-2">
                     <RotateCcw className="w-4 h-4 text-neutral-400 mt-0.5" />

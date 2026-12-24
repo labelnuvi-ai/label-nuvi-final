@@ -20,11 +20,14 @@
 
   html {
     scroll-behavior: smooth;
+    overscroll-behavior-y: none;
+    background-color: #1A1A1A;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   body {
+    overscroll-behavior-y: none;
     background-color: #FAF8F5;
     color: #1A1A1A;
     font-family: var(--font-manrope), sans-serif;

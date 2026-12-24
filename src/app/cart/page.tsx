@@ -161,54 +161,7 @@ export default function CartPage() {
                 ORDER SUMMARY
               </h2>
 
-              {/* Promo Coupon Form */}
-              <div className="space-y-2">
-                <label className="text-[10px] text-neutral-400 uppercase tracking-wider font-semibold block">
-                  PROMO / ATELIER COUPON
-                </label>
-                {appliedCoupon ? (
-                  <div className="flex items-center justify-between bg-emerald-50 border border-emerald-200 p-3 rounded-2xl">
-                    <div className="flex items-center space-x-2">
-                      <Tag className="w-4 h-4 text-emerald-700" />
-                      <span className="text-xs font-bold text-emerald-900 uppercase">
-                        {appliedCoupon.code} APPLIED
-                      </span>
-                    </div>
-                    <button
-                      onClick={removeCoupon}
-                      className="text-[10px] font-semibold uppercase text-red-600 hover:underline"
-                    >
-                      Remove
-                    </button>
-                  </div>
-                ) : (
-                  <form onSubmit={handleApplyCoupon} className="flex gap-2">
-                    <input
-                      type="text"
-                      placeholder="e.g. NUVI99 or NUVI15"
-                      value={couponCode}
-                      onChange={(e) => setCouponCode(e.target.value)}
-                      className="bg-[#FAF8F5] text-xs px-3.5 py-3 flex-1 rounded-xl border border-neutral-200 focus:outline-none focus:border-black font-mono uppercase"
-                    />
-                    <button
-                      type="submit"
-                      className="bg-black text-white text-[11px] uppercase tracking-widest px-4 py-3 font-semibold rounded-xl hover:bg-neutral-800 transition-colors shrink-0"
-                    >
-                      APPLY
-                    </button>
-                  </form>
-                )}
-
-                {couponMessage && (
-                  <p
-                    className={`text-[10px] font-sans font-medium mt-1 ${
-                      couponMessage.success ? "text-emerald-700" : "text-red-600"
-                    }`}
-                  >
-                    {couponMessage.text}
-                  </p>
-                )}
-              </div>
+              {/* Promo Coupon Form temporarily disabled */}
 
               {/* Pricing Breakdown */}
               <div className="space-y-3 text-xs text-neutral-600 tracking-wider pt-2 border-t border-neutral-100">

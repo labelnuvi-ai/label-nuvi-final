@@ -177,7 +177,7 @@ export default function CMSPage() {
               type="text"
               value={announcementBar}
               onChange={(e) => setAnnouncementBar(e.target.value)}
-              placeholder="e.g. COMPLIMENTARY EXPRESS SHIPPING ON ORDERS ABOVE ₹300"
+              placeholder="e.g. FREE SHIPPING ON ORDERS ABOVE ₹5999"
               className="bg-[#FAF8F5] text-xs px-4 py-3.5 w-full rounded-2xl border border-neutral-200 font-semibold uppercase tracking-wider focus:outline-none focus:border-black font-sans"
             />
           </div>

@@ -45,8 +45,8 @@ export default function AdminProductsPage() {
   const [isSlugUserModified, setIsSlugUserModified] = useState(false);
   const [price, setPrice] = useState("");
   const [salePrice, setSalePrice] = useState("");
-  const [selectedCategoryId, setSelectedCategoryId] = useState("");
-  const [selectedCollectionId, setSelectedCollectionId] = useState("");
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
+  const [selectedCollectionId, setSelectedCollectionId] = useState<string | null>(null);
   const [subtitle, setSubtitle] = useState("");
   const [description, setDescription] = useState("");
   const [imageUrl, setImageUrl] = useState("/images/product-dress-front.jpg");
@@ -293,8 +293,8 @@ export default function AdminProductsPage() {
     setIsSlugUserModified(false);
     setPrice("");
     setSalePrice("");
-    setSelectedCategoryId(categories[0]?.id || "");
-    setSelectedCollectionId(collections[0]?.id || "");
+    setSelectedCategoryId(categories[0]?.id ?? null);
+    setSelectedCollectionId(collections[0]?.id ?? null);
     setSubtitle("");
     setDescription("");
     setImageUrl("/images/product-dress-front.jpg");
@@ -315,8 +315,8 @@ export default function AdminProductsPage() {
     setIsSlugUserModified(true);
     setPrice(String(prod.price));
     setSalePrice(prod.salePrice ? String(prod.salePrice) : "");
-    setSelectedCategoryId(prod.categoryId || categories[0]?.id || "");
-    setSelectedCollectionId(prod.collectionId || collections[0]?.id || "");
+    setSelectedCategoryId(prod.categoryId ?? null);
+    setSelectedCollectionId(prod.collectionId ?? null);
     setSubtitle(prod.subtitle || "");
     setDescription(prod.description || "");
     setImageUrl(prod.imageUrl || (prod.images && prod.images[0]) || "/images/product-dress-front.jpg");
@@ -361,9 +361,9 @@ export default function AdminProductsPage() {
       description: description || "Crafted from fine fibers for ultimate silhouette structure.",
       price: Number(price),
       salePrice: salePrice ? Number(salePrice) : undefined,
-      categoryId: selectedCategoryId,
+      categoryId: selectedCategoryId || null,
       categoryName: matchedCat ? matchedCat.name : "Dresses",
-      collectionId: selectedCollectionId,
+      collectionId: selectedCollectionId || null,
       collectionName: matchedCol ? matchedCol.title : undefined,
       imageUrl: imageUrl || imagesList[0] || "/images/product-dress-front.jpg",
       images: imagesList.length > 0 ? imagesList : [imageUrl || "/images/product-dress-front.jpg"],
@@ -641,10 +641,11 @@ export default function AdminProductsPage() {
                     Category
                   </label>
                   <select
-                    value={selectedCategoryId}
-                    onChange={(e) => setSelectedCategoryId(e.target.value)}
+                    value={selectedCategoryId ?? ""}
+                    onChange={(e) => setSelectedCategoryId(e.target.value || null)}
                     className="bg-[#FAF8F5] text-xs px-4 py-3.5 w-full rounded-2xl border border-neutral-200 focus:outline-none focus:border-black font-sans"
                   >
+                    <option value="">None</option>
                     {categories.map((c) => (
                       <option key={c.id} value={c.id}>
                         {c.name}
@@ -658,10 +659,11 @@ export default function AdminProductsPage() {
                     Collection
                   </label>
                   <select
-                    value={selectedCollectionId}
-                    onChange={(e) => setSelectedCollectionId(e.target.value)}
+                    value={selectedCollectionId ?? ""}
+                    onChange={(e) => setSelectedCollectionId(e.target.value || null)}
                     className="bg-[#FAF8F5] text-xs px-4 py-3.5 w-full rounded-2xl border border-neutral-200 focus:outline-none focus:border-black font-sans"
                   >
+                    <option value="">None</option>
                     {collections.map((col) => (
                       <option key={col.id} value={col.id}>
                         {col.title}

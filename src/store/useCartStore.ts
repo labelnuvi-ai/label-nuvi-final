@@ -149,48 +149,9 @@ export const useCartStore = create<CartState>()(
         }
       },
 
-      applyCoupon: (code) => {
-        if (!code || !code.trim()) {
-          return { success: false, message: "Please enter a valid promo code" };
-        }
-        if (get().items.length === 0) {
-          return { success: false, message: "Please add a product to cart first before applying a coupon" };
-        }
-        const cleanCode = code.trim().toUpperCase();
-        const availableCoupons = useCouponStore.getState().coupons;
-        const found =
-          availableCoupons.find((c) => c.code.trim().toUpperCase() === cleanCode) ||
-          useCouponStore.getState().getCouponByCode(cleanCode) ||
-          INITIAL_COUPONS.find((c) => c.code.trim().toUpperCase() === cleanCode);
-
-        if (!found) {
-          return { success: false, message: `Invalid promo code '${cleanCode}'. Please try NUVI99, NUVI15, or NUVI10.` };
-        }
-
-        if (found.status === "Inactive") {
-          return { success: false, message: `Promo code '${cleanCode}' is currently inactive.` };
-        }
-
-        const today = new Date().toISOString().split("T")[0];
-        if (found.validUntil && found.validUntil < today) {
-          return { success: false, message: `Promo code '${cleanCode}' expired on ${found.validUntil}.` };
-        }
-
-        if (found.usageLimit && (found.usedCount || 0) >= found.usageLimit) {
-          return { success: false, message: `Promo code '${cleanCode}' has reached its maximum redemptions.` };
-        }
-
-        const subtotal = get().getSubtotal();
-        const minVal = found.minPurchase ?? found.minSpend ?? 0;
-        if (minVal > 0 && subtotal < minVal) {
-          return {
-            success: false,
-            message: `Minimum purchase of ₹${minVal} required for code ${found.code} (Current: ₹${subtotal}).`,
-          };
-        }
-
-        set({ appliedCoupon: found });
-        return { success: true, message: `Promo code ${found.code} applied successfully!` };
+      applyCoupon: () => {
+        set({ appliedCoupon: null });
+        return { success: false, message: "Promotional codes are currently disabled." };
       },
 
       removeCoupon: () => set({ appliedCoupon: null }),
@@ -216,29 +177,11 @@ export const useCartStore = create<CartState>()(
         }, 0);
       },
 
-      getDiscountAmount: () => {
-        const coupon = get().appliedCoupon;
-        if (!coupon) return 0;
-        const subtotal = get().getSubtotal();
-
-        let discount = 0;
-        if (coupon.discountType === "percentage" || coupon.discountPercent !== undefined) {
-          const pct = coupon.discountValue ?? coupon.discountPercent ?? 0;
-          discount = (subtotal * pct) / 100;
-          if (coupon.maxDiscount && coupon.maxDiscount > 0) {
-            discount = Math.min(discount, coupon.maxDiscount);
-          }
-        } else if (coupon.discountType === "flat" || coupon.discountFlat !== undefined) {
-          const val = coupon.discountValue ?? coupon.discountFlat ?? 0;
-          discount = Math.min(val, subtotal);
-        }
-
-        return discount;
-      },
+      getDiscountAmount: () => 0,
 
       getShippingFee: () => {
         const subtotal = get().getSubtotal();
-        return subtotal >= 300 || subtotal === 0 ? 0 : 25;
+        return subtotal >= 5999 || subtotal === 0 ? 0 : 25;
       },
 
       getTotal: () => {
@@ -254,7 +197,12 @@ export const useCartStore = create<CartState>()(
     }),
     {
       name: "uni-cart-storage",
-      partialize: (state) => ({ items: state.items, appliedCoupon: state.appliedCoupon }),
+      partialize: (state) => ({ items: state.items, appliedCoupon: null }),
+      onRehydrateStorage: () => (state) => {
+        if (state) {
+          state.appliedCoupon = null;
+        }
+      },
     }
   )
 );

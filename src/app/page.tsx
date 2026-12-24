@@ -1,15 +1,143 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, ShoppingBag, Eye, Heart } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { Product } from "@/types";
 import { useCartStore } from "@/store/useCartStore";
 import { useWishlistStore } from "@/store/useWishlistStore";
 import { useQuickViewStore } from "@/store/useQuickViewStore";
 import { useProducts } from "@/hooks/useProducts";
 import { useCMS } from "@/hooks/useCMS";
+
+function LatestDropCard({
+  product,
+  isLiked,
+  onToggleWishlist,
+  onOpenQuickView,
+  onAddToCart,
+}: {
+  product: Product;
+  isLiked: boolean;
+  onToggleWishlist: (id: string) => void;
+  onOpenQuickView: (product: Product) => void;
+  onAddToCart: (product: Product) => void;
+}) {
+  const [isHovered, setIsHovered] = useState(false);
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
+
+  const images =
+    product.images && product.images.length > 0
+      ? product.images
+      : [product.imageUrl || "/images/product-dress-front.jpg"];
+  const hasMultipleImages = images.length > 1;
+
+  useEffect(() => {
+    if (!isHovered || !hasMultipleImages) return;
+
+    const timer = setInterval(() => {
+      setActiveImageIndex((prev) => (prev + 1) % images.length);
+    }, 4000);
+
+    return () => clearInterval(timer);
+  }, [isHovered, hasMultipleImages, images.length]);
+
+  const handleMouseEnter = () => {
+    if (!hasMultipleImages) return;
+    setIsHovered(true);
+  };
+
+  const handleMouseLeave = () => {
+    setIsHovered(false);
+    setActiveImageIndex(0);
+  };
+
+  return (
+    <div
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+      className="group relative flex flex-col bg-white rounded-lg overflow-hidden border border-neutral-200/40 cursor-pointer"
+    >
+      {/* Full-card clickable link (kept separate from action buttons) */}
+      <Link
+        href={`/product/${product.slug}`}
+        className="absolute inset-0 z-10"
+        aria-label={product.name}
+      />
+
+      <div className="relative aspect-[4/5] bg-[#FAF8F5] overflow-hidden">
+        {images.map((src, idx) => (
+          <Image
+            key={`${product.id}-drop-${idx}`}
+            src={src}
+            alt={product.name}
+            fill
+            sizes="(max-width: 768px) 50vw, 25vw"
+            className={`object-cover transition-opacity duration-700 ease-in-out ${
+              idx === activeImageIndex ? "opacity-100" : "opacity-0"
+            }`}
+          />
+        ))}
+        {product.isSoldOut && (
+          <span className="absolute top-2.5 left-2.5 z-20 px-2.5 py-1 rounded-full bg-[#1A1A1A] text-[#FAF8F5] text-[9px] font-label font-bold uppercase tracking-widest">
+            Sold Out
+          </span>
+        )}
+        <button
+          type="button"
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            onToggleWishlist(product.id);
+          }}
+          className="absolute top-2.5 right-2.5 z-20 w-7 h-7 rounded-full bg-white/70 backdrop-blur-md flex items-center justify-center text-black"
+          aria-label="Wishlist"
+        >
+          <Heart className={`w-3.5 h-3.5 ${isLiked ? "fill-black" : ""}`} />
+        </button>
+        <div className="absolute inset-0 z-20 bg-black/35 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center space-x-2 pointer-events-none">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              onOpenQuickView(product);
+            }}
+            className="pointer-events-auto p-3 bg-white rounded-full text-black hover:bg-neutral-100 shadow-lg"
+            title="Quick View"
+            aria-label="Quick View"
+          >
+            <Eye className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            disabled={product.isSoldOut}
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              if (product.isSoldOut) return;
+              onAddToCart(product);
+            }}
+            className="pointer-events-auto p-3 bg-white rounded-full text-black hover:bg-neutral-100 shadow-lg disabled:opacity-40 disabled:cursor-not-allowed"
+            title={product.isSoldOut ? "Sold Out" : "Add to Cart"}
+            aria-label={product.isSoldOut ? "Sold Out" : "Add to Cart"}
+          >
+            <ShoppingBag className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+      <div className="p-3.5 bg-white space-y-1">
+        <span className="text-[9px] text-[#C8A46B] uppercase font-semibold">{product.categoryName}</span>
+        <div className="block text-xs font-bold uppercase truncate tracking-wide text-neutral-800 group-hover:text-black">
+          {product.name}
+        </div>
+        <div className="text-xs font-semibold text-neutral-900">₹{(product.salePrice || product.price).toFixed(2)}</div>
+      </div>
+    </div>
+  );
+}
 
 export default function HomePage() {
   const addItem = useCartStore((s) => s.addItem);
@@ -93,53 +221,16 @@ export default function HomePage() {
         </div>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-          {products.slice(0, 4).map((product) => {
-            const isLiked = isInWishlist(product.id);
-            return (
-              <div key={product.id} className="group relative flex flex-col bg-white rounded-lg overflow-hidden border border-neutral-200/40">
-                <div className="relative aspect-[4/5] bg-[#FAF8F5] overflow-hidden">
-                  <Link href={`/product/${product.slug}`}>
-                    <Image
-                      src={product.imageUrl}
-                      alt={product.name}
-                      fill
-                      sizes="(max-width: 768px) 50vw, 25vw"
-                      className="object-cover transition-transform duration-500 group-hover:scale-103"
-                    />
-                  </Link>
-                  <button
-                    onClick={() => toggleWishlist(product.id)}
-                    className="absolute top-2.5 right-2.5 z-10 w-7 h-7 rounded-full bg-white/70 backdrop-blur-md flex items-center justify-center text-black"
-                  >
-                    <Heart className={`w-3.5 h-3.5 ${isLiked ? "fill-black" : ""}`} />
-                  </button>
-                  <div className="absolute inset-0 bg-black/35 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center space-x-2">
-                    <button
-                      onClick={() => openQuickView(product)}
-                      className="p-3 bg-white rounded-full text-black hover:bg-neutral-100 shadow-lg"
-                      title="Quick View"
-                    >
-                      <Eye className="w-4 h-4" />
-                    </button>
-                    <button
-                      onClick={() => addItem(product, product.colors[0], "S", 1)}
-                      className="p-3 bg-white rounded-full text-black hover:bg-neutral-100 shadow-lg"
-                      title="Add to Cart"
-                    >
-                      <ShoppingBag className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-                <div className="p-3.5 bg-white space-y-1">
-                  <span className="text-[9px] text-[#C8A46B] uppercase font-semibold">{product.categoryName}</span>
-                  <Link href={`/product/${product.slug}`} className="block text-xs font-bold uppercase truncate tracking-wide text-neutral-800 hover:text-black">
-                    {product.name}
-                  </Link>
-                  <div className="text-xs font-semibold text-neutral-900">₹{(product.salePrice || product.price).toFixed(2)}</div>
-                </div>
-              </div>
-            );
-          })}
+          {products.slice(0, 4).map((product) => (
+            <LatestDropCard
+              key={product.id}
+              product={product}
+              isLiked={isInWishlist(product.id)}
+              onToggleWishlist={toggleWishlist}
+              onOpenQuickView={openQuickView}
+              onAddToCart={(prod) => addItem(prod, prod.colors[0], "S", 1)}
+            />
+          ))}
         </div>
       </section>
 

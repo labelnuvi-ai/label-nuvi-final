@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Lock, CreditCard, Sparkles, ArrowRight, Truck, Tag, AlertCircle, Check, ShieldCheck } from "lucide-react";
@@ -21,15 +21,15 @@ export default function CheckoutPage() {
   } = useCartStore();
 
   // Shipping Address Form State
-  const [fullName, setFullName] = useState("Victoria Sterling");
-  const [email, setEmail] = useState("victoria.sterling@vogue.com");
-  const [phone, setPhone] = useState("+91 9876543210");
-  const [addressLine1, setAddressLine1] = useState("740 Park Avenue, Apt 14B");
-  const [addressLine2, setAddressLine2] = useState("Manhattan East Side");
-  const [city, setCity] = useState("Mumbai");
-  const [state, setState] = useState("Maharashtra");
-  const [pincode, setPincode] = useState("400001");
-  const [country, setCountry] = useState("India");
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [addressLine1, setAddressLine1] = useState("");
+  const [addressLine2, setAddressLine2] = useState("");
+  const [city, setCity] = useState("");
+  const [state, setState] = useState("");
+  const [pincode, setPincode] = useState("");
+  const [country, setCountry] = useState("");
 
   // Billing Address Option State
   const [billingSame, setBillingSame] = useState(true);
@@ -40,15 +40,38 @@ export default function CheckoutPage() {
   const [billingCity, setBillingCity] = useState("");
   const [billingState, setBillingState] = useState("");
   const [billingPincode, setBillingPincode] = useState("");
-  const [billingCountry, setBillingCountry] = useState("India");
+  const [billingCountry, setBillingCountry] = useState("");
 
   // Gateway & Form state
-  const [paymentMethod, setPaymentMethod] = useState<"razorpay" | "cod">("razorpay");
+  const hasRazorpayKey = Boolean(process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID);
+  const [razorpayAvailable, setRazorpayAvailable] = useState(hasRazorpayKey);
+  const [paymentMethod, setPaymentMethod] = useState<"razorpay" | "cod">(
+    hasRazorpayKey ? "razorpay" : "cod"
+  );
   const [giftNote, setGiftNote] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [checkoutCouponInput, setCheckoutCouponInput] = useState("");
   const [checkoutCouponError, setCheckoutCouponError] = useState("");
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!hasRazorpayKey) {
+      setRazorpayAvailable(false);
+      setPaymentMethod("cod");
+      return;
+    }
+    fetch("/api/create-order")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && data.available === false) {
+          setRazorpayAvailable(false);
+          setPaymentMethod("cod");
+        }
+      })
+      .catch(() => {
+        // Keep client key state if check fails
+      });
+  }, [hasRazorpayKey]);
 
   // Financial Breakdown calculations
   const subtotal = getSubtotal();
@@ -71,17 +94,13 @@ export default function CheckoutPage() {
     });
   };
 
-  const handlePlaceOrder = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const processCheckout = async (method: "razorpay" | "cod") => {
     setIsSubmitting(true);
     setCheckoutError(null);
 
     try {
       const { createClient } = await import("@/lib/supabase/client");
-      const { createOrderDb } = await import("@/lib/supabase/db");
-      
       const supabase = createClient();
-      const { data: { user } } = await supabase.auth.getUser();
 
       // 1. Stock Validation Check before initializing payment
       const itemIds = items.map((i) => i.product.id);
@@ -101,78 +120,69 @@ export default function CheckoutPage() {
         }
       }
 
-      const orderNumber = "NUVI-" + Math.floor(10000 + Math.random() * 90000);
+      const checkoutItems = items.map((item) => ({
+        productId: item.product.id,
+        color: item.selectedColor?.name || "Standard",
+        size: item.selectedSize,
+        quantity: item.quantity,
+      }));
 
-      const placeOrderWithDetails = async (
-        paymentId: string | null = null,
-        rzpOrderId: string | null = null,
-        paymentStatus: "Paid" | "Pending" | "Failed" = "Paid"
-      ) => {
-        const orderData = {
-          orderNumber,
-          date: new Date().toISOString().split("T")[0],
-          subtotal,
-          discount,
-          shipping,
-          tax: tax,
-          total: grandTotal,
-          couponCode: appliedCoupon?.code || null,
-          paymentStatus: paymentStatus,
-          orderStatus: paymentStatus === "Paid" ? "Processing" : "Pending",
-          paymentMethod: paymentMethod === "razorpay" ? "Razorpay" : "Cash on Delivery",
-          razorpayPaymentId: paymentId,
-          razorpayOrderId: rzpOrderId,
-          shippingAddress: {
-            fullName,
-            email,
-            phone,
-            addressLine1,
-            addressLine2,
-            city,
-            state,
-            postalCode: pincode,
-            country,
-          },
-          billingAddressSame: billingSame,
-          billingAddress: billingSame
-            ? undefined
-            : {
-                fullName: billingFullName || fullName,
-                phone: billingPhone || phone,
-                addressLine1: billingAddressLine1 || addressLine1,
-                addressLine2: billingAddressLine2 || addressLine2,
-                city: billingCity || city,
-                state: billingState || state,
-                postalCode: billingPincode || pincode,
-                country: billingCountry || country,
-              },
-          items: items.map((item) => ({
-            productId: item.product.id,
-            productName: item.product.name,
-            productImage: item.product.imageUrl || "/images/product-dress-front.jpg",
-            color: item.selectedColor?.name || "Standard",
-            size: item.selectedSize,
-            unitPrice: item.product.salePrice || item.product.price,
-            quantity: item.quantity,
-          })),
-        };
+      const submitServerOrder = async (razorpayPayload?: {
+        razorpay_payment_id: string;
+        razorpay_order_id: string;
+        razorpay_signature: string;
+      }) => {
+        const res = await fetch("/api/orders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            paymentMethod: method,
+            items: checkoutItems,
+            shippingAddress: {
+              fullName,
+              email,
+              phone,
+              addressLine1,
+              addressLine2,
+              city,
+              state,
+              postalCode: pincode,
+              country,
+            },
+            ...(razorpayPayload || {}),
+          }),
+        });
 
-        await createOrderDb(user ? user.id : null, orderData);
+        const data = await res.json();
+        if (!res.ok || !data?.orderNumber) {
+          throw new Error(data?.error || "Failed to save order. Please try again.");
+        }
+
         await clearCart();
-        router.push(`/checkout/success?orderNumber=${orderNumber}`);
+        const tokenParam = data.receiptToken
+          ? `&token=${encodeURIComponent(data.receiptToken)}`
+          : "";
+        router.push(`/checkout/success?orderNumber=${encodeURIComponent(data.orderNumber)}${tokenParam}`);
       };
 
-      if (paymentMethod === "razorpay") {
+      if (method === "razorpay") {
+        const razorpayKeyId = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
+        if (!razorpayKeyId) {
+          setCheckoutError("Online payment is not available");
+          setIsSubmitting(false);
+          return;
+        }
+
         const loaded = await loadRazorpay();
         if (!loaded) {
           throw new Error("Razorpay SDK failed to load. Please check your internet connection and retry.");
         }
 
-        // Initialize Razorpay Order via Backend Route
+        // Initialize Razorpay Order via Backend Route (server calculates total from DB)
         const orderRes = await fetch("/api/create-order", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ amount: grandTotal }),
+          body: JSON.stringify({ items: checkoutItems }),
         });
 
         const orderData = await orderRes.json();
@@ -181,37 +191,23 @@ export default function CheckoutPage() {
         }
 
         const options = {
-          key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "rzp_live_TIx1NIiRSdXUN3",
+          key: razorpayKeyId,
           amount: orderData.amount,
           currency: orderData.currency || "INR",
           name: "LABEL NUVI",
-          description: `Haute Couture Order ${orderNumber}`,
+          description: "Haute Couture Order",
           order_id: orderData.id,
           image: "/images/hero-portrait.jpg",
           handler: async function (response: any) {
             try {
               setIsSubmitting(true);
-              // Verify Payment Signature via Backend Route
-              const verifyRes = await fetch("/api/verify-payment", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  razorpay_payment_id: response.razorpay_payment_id,
-                  razorpay_order_id: response.razorpay_order_id,
-                  razorpay_signature: response.razorpay_signature,
-                }),
+              await submitServerOrder({
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_signature: response.razorpay_signature,
               });
-
-              const verifyData = await verifyRes.json();
-              if (!verifyRes.ok || !verifyData.success) {
-                setCheckoutError("Payment Signature Verification Failed: " + (verifyData.error || "Invalid signature"));
-                setIsSubmitting(false);
-                return;
-              }
-
-              await placeOrderWithDetails(response.razorpay_payment_id, response.razorpay_order_id, "Paid");
             } catch (err: any) {
-              setCheckoutError("Payment verification error: " + err.message);
+              setCheckoutError(err.message || "Payment verification error.");
               setIsSubmitting(false);
             }
           },
@@ -237,33 +233,22 @@ export default function CheckoutPage() {
           const reason = resp.error.description || resp.error.reason || "Transaction declined by gateway";
           setCheckoutError(`Payment Failed: ${reason}`);
           setIsSubmitting(false);
-
-          // Asynchronously notify admin of failed payment
-          try {
-            const { sendEmail } = await import("@/lib/email/sender");
-            const { adminPaymentFailedTemplate } = await import("@/lib/email/templates");
-            const adminEmail = process.env.ADMIN_EMAIL || "concierge@labelnuvi.com";
-            sendEmail({
-              to: adminEmail,
-              subject: `[ADMIN ALERT] Payment Failed - Order ${orderNumber}`,
-              html: adminPaymentFailedTemplate(orderNumber, grandTotal, reason),
-              emailType: "admin_payment_failed",
-              metadata: { orderNumber, amount: grandTotal, reason },
-            });
-          } catch (emailErr) {
-            console.error("Non-blocking payment failed email trigger error:", emailErr);
-          }
         });
 
         rzp.open();
       } else {
         // Cash on Delivery Placement
-        await placeOrderWithDetails(null, null, "Pending");
+        await submitServerOrder();
       }
     } catch (err: any) {
       setCheckoutError(err.message || "Checkout placement failed. Please retry.");
       setIsSubmitting(false);
     }
+  };
+
+  const handlePlaceOrder = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await processCheckout(paymentMethod);
   };
 
   if (items.length === 0) {
@@ -520,27 +505,29 @@ export default function CheckoutPage() {
             </h2>
 
             <div className="space-y-3">
-              <label
-                onClick={() => setPaymentMethod("razorpay")}
-                className={`flex items-center justify-between p-5 rounded-[18px] border cursor-pointer transition-colors ${
-                  paymentMethod === "razorpay" ? "border-[#1A1A1A] bg-[#FAF8F5]" : "border-neutral-200 hover:border-neutral-300"
-                }`}
-              >
-                <div className="flex items-center space-x-4">
-                  <Sparkles className="w-5 h-5 text-[#C8A46B] stroke-[1.2]" />
-                  <div>
-                    <span className="text-xs font-label font-bold uppercase tracking-wider block text-[#1A1A1A]">
-                      Razorpay Gateway (UPI, Cards & NetBanking)
-                    </span>
-                    <span className="text-[11px] font-sans text-neutral-500">
-                      GPay, PhonePe, Paytm, Cards & NetBanking
-                    </span>
+              {razorpayAvailable && (
+                <label
+                  onClick={() => setPaymentMethod("razorpay")}
+                  className={`flex items-center justify-between p-5 rounded-[18px] border cursor-pointer transition-colors ${
+                    paymentMethod === "razorpay" ? "border-[#1A1A1A] bg-[#FAF8F5]" : "border-neutral-200 hover:border-neutral-300"
+                  }`}
+                >
+                  <div className="flex items-center space-x-4">
+                    <Sparkles className="w-5 h-5 text-[#C8A46B] stroke-[1.2]" />
+                    <div>
+                      <span className="text-xs font-label font-bold uppercase tracking-wider block text-[#1A1A1A]">
+                        Razorpay Gateway (UPI, Cards & NetBanking)
+                      </span>
+                      <span className="text-[11px] font-sans text-neutral-500">
+                        GPay, PhonePe, Paytm, Cards & NetBanking
+                      </span>
+                    </div>
                   </div>
-                </div>
-                <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${paymentMethod === "razorpay" ? "border-[#1A1A1A] bg-[#1A1A1A]" : "border-neutral-300"}`}>
-                  {paymentMethod === "razorpay" && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
-                </div>
-              </label>
+                  <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${paymentMethod === "razorpay" ? "border-[#1A1A1A] bg-[#1A1A1A]" : "border-neutral-300"}`}>
+                    {paymentMethod === "razorpay" && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
+                  </div>
+                </label>
+              )}
 
               <label
                 onClick={() => setPaymentMethod("cod")}
@@ -607,56 +594,7 @@ export default function CheckoutPage() {
               />
             </div>
 
-            {/* Promotional Coupon Section */}
-            <div className="space-y-2 pt-4 border-t border-neutral-100">
-              <label className="text-[10px] font-label uppercase tracking-widest text-[#706C66] block font-semibold">
-                PROMOTIONAL CODE
-              </label>
-              {appliedCoupon ? (
-                <div className="flex items-center justify-between bg-emerald-50 border border-emerald-200 p-3 rounded-2xl text-xs font-semibold text-emerald-900">
-                  <div className="flex items-center space-x-2">
-                    <Tag className="w-4 h-4 text-emerald-600" />
-                    <span>{appliedCoupon.code} Applied</span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => removeCoupon()}
-                    className="text-[11px] font-label text-neutral-500 hover:text-red-600 underline uppercase"
-                  >
-                    Remove
-                  </button>
-                </div>
-              ) : (
-                <div className="flex space-x-2">
-                  <input
-                    type="text"
-                    value={checkoutCouponInput}
-                    onChange={(e) => setCheckoutCouponInput(e.target.value.toUpperCase())}
-                    placeholder="ENTER CODE (e.g. NUVI99)"
-                    className="bg-[#FAF8F5] text-xs font-mono font-bold p-3 w-full rounded-2xl border border-neutral-200 focus:outline-none focus:border-black uppercase tracking-wider"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (!checkoutCouponInput.trim()) return;
-                      const res = applyCoupon(checkoutCouponInput);
-                      if (!res.success) {
-                        setCheckoutCouponError(res.message);
-                      } else {
-                        setCheckoutCouponError("");
-                        setCheckoutCouponInput("");
-                      }
-                    }}
-                    className="bg-black text-white text-xs font-label uppercase tracking-wider px-5 rounded-2xl hover:bg-neutral-800 transition-colors shrink-0 font-semibold"
-                  >
-                    Apply
-                  </button>
-                </div>
-              )}
-              {checkoutCouponError && (
-                <p className="text-[10px] font-label text-red-600 mt-1">{checkoutCouponError}</p>
-              )}
-            </div>
+            {/* Promotional Coupon Section temporarily disabled */}
 
             {/* Financial Breakdown */}
             <div className="space-y-3 border-t border-neutral-100 pt-4 text-xs font-label">

@@ -5,14 +5,13 @@ import Link from "next/link";
 import Image from "next/image";
 import confetti from "canvas-confetti";
 import { CheckCircle2, Package, ArrowRight, Truck, ShieldCheck, MapPin } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
 
 interface SuccessPageProps {
-  searchParams: Promise<{ orderNumber?: string }>;
+  searchParams: Promise<{ orderNumber?: string; token?: string }>;
 }
 
 export default function OrderSuccessPage({ searchParams }: SuccessPageProps) {
-  const { orderNumber } = use(searchParams);
+  const { orderNumber, token } = use(searchParams);
   const [orderDetails, setOrderDetails] = useState<any>(null);
 
   useEffect(() => {
@@ -25,20 +24,23 @@ export default function OrderSuccessPage({ searchParams }: SuccessPageProps) {
 
     if (orderNumber) {
       const fetchOrder = async () => {
-        const supabase = createClient();
-        const { data } = await supabase
-          .from("orders")
-          .select("*")
-          .eq("order_number", orderNumber)
-          .maybeSingle();
-
-        if (data) {
-          setOrderDetails(data);
+        try {
+          const tokenQuery = token ? `&token=${encodeURIComponent(token)}` : "";
+          const res = await fetch(
+            `/api/orders?orderNumber=${encodeURIComponent(orderNumber)}${tokenQuery}`
+          );
+          if (!res.ok) return;
+          const data = await res.json();
+          if (data?.order) {
+            setOrderDetails(data.order);
+          }
+        } catch (err) {
+          console.error("Failed to fetch order receipt:", err);
         }
       };
       fetchOrder();
     }
-  }, [orderNumber]);
+  }, [orderNumber, token]);
 
   return (
     <div className="py-20 max-w-3xl mx-auto px-6 text-center space-y-8 font-sans">
@@ -100,7 +102,7 @@ export default function OrderSuccessPage({ searchParams }: SuccessPageProps) {
                     <span className="text-neutral-900 font-medium uppercase">
                       {item.product_name} ({item.size}) &times; {item.quantity}
                     </span>
-                    <span className="font-bold text-neutral-900">₹{Number(item.price || 0).toFixed(2)}</span>
+                    <span className="font-bold text-neutral-900">₹{Number(item.unit_price || 0).toFixed(2)}</span>
                   </div>
                 ))}
               </div>

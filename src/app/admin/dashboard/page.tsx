@@ -29,8 +29,14 @@ import { fetchOrdersDb, updateOrderStatusDb, cancelOrderDb } from "@/lib/supabas
 import { useProducts } from "@/hooks/useProducts";
 import { Order } from "@/types";
 
-const ORDER_STATUSES = ["Pending", "Paid", "Processing", "Packed", "Shipped", "Delivered", "Cancelled"];
-const PAYMENT_STATUSES = ["All", "Paid", "Pending", "Failed", "Cancelled"];
+const ORDER_STATUSES = ["Pending", "Paid", "Processing", "Packed", "Shipped", "Delivered", "Cancelled", "Abandoned"];
+const PAYMENT_STATUSES = ["All", "Paid", "Pending", "Failed", "Cancelled", "Test", "Abandoned"];
+
+const isTestOrder = (order: Order) =>
+  order.paymentStatus === "Test" || order.paymentMethod === "TEST";
+
+const isAbandonedOrder = (order: Order) =>
+  order.status === "Abandoned" || order.paymentStatus === "Abandoned";
 
 export default function AdminDashboardPage() {
   const router = useRouter();
@@ -46,6 +52,7 @@ export default function AdminDashboardPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedStatusFilter, setSelectedStatusFilter] = useState("All");
   const [selectedPaymentFilter, setSelectedPaymentFilter] = useState("All");
+  const [hideTestAndAbandoned, setHideTestAndAbandoned] = useState(false);
 
   // Selected Order Modal State
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
@@ -147,14 +154,21 @@ export default function AdminDashboardPage() {
 
     const matchesPayment =
       selectedPaymentFilter === "All" ||
-      (order as any).paymentStatus === selectedPaymentFilter;
+      order.paymentStatus === selectedPaymentFilter;
 
-    return matchesSearch && matchesStatus && matchesPayment;
+    const matchesVisibility =
+      !hideTestAndAbandoned || (!isTestOrder(order) && !isAbandonedOrder(order));
+
+    return matchesSearch && matchesStatus && matchesPayment && matchesVisibility;
   });
 
-  // Metrics
-  const totalRevenue = orders.reduce((acc, order) => acc + Number(order.total), 0);
-  const ordersCount = orders.length;
+  // Metrics: Sales Revenue counts only Paid orders; Total Orders excludes Test & Abandoned
+  const totalRevenue = orders
+    .filter((order) => order.paymentStatus === "Paid")
+    .reduce((acc, order) => acc + Number(order.total), 0);
+  const ordersCount = orders.filter(
+    (order) => !isTestOrder(order) && !isAbandonedOrder(order)
+  ).length;
   const productsCount = products.length;
 
   if (loading || productsLoading) {
@@ -293,6 +307,17 @@ export default function AdminDashboardPage() {
                 <option key={pm} value={pm}>{pm}</option>
               ))}
             </select>
+
+            {/* Hide Test & Abandoned Toggle */}
+            <label className="flex items-center space-x-2 bg-[#FAF8F5] text-xs px-3.5 py-2.5 rounded-xl border border-neutral-200 font-label uppercase font-semibold cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={hideTestAndAbandoned}
+                onChange={(e) => setHideTestAndAbandoned(e.target.checked)}
+                className="rounded border-neutral-300 text-black focus:ring-black"
+              />
+              <span>Hide Test &amp; Abandoned</span>
+            </label>
           </div>
         </div>
 
@@ -321,7 +346,16 @@ export default function AdminDashboardPage() {
               ) : (
                 filteredOrders.map((ord) => (
                   <tr key={ord.id} className="hover:bg-[#FAF8F5] transition-colors">
-                    <td className="py-4 px-2 font-mono font-bold text-neutral-900">{ord.orderNumber}</td>
+                    <td className="py-4 px-2 font-mono font-bold text-neutral-900">
+                      <div className="flex items-center gap-2">
+                        <span>{ord.orderNumber}</span>
+                        {isTestOrder(ord) && (
+                          <span className="inline-block px-2 py-0.5 rounded-full text-[9px] font-label font-bold uppercase bg-purple-100 text-purple-900">
+                            TEST ORDER
+                          </span>
+                        )}
+                      </div>
+                    </td>
                     <td className="py-4 px-2">
                       <div className="flex items-center space-x-1.5 overflow-hidden">
                         {ord.items && ord.items.length > 0 ? (
@@ -361,17 +395,28 @@ export default function AdminDashboardPage() {
                     <td className="py-4 px-2 text-neutral-500 font-label">{ord.date}</td>
                     <td className="py-4 px-2 font-bold font-label text-neutral-900">₹{Number(ord.total).toFixed(2)}</td>
                     <td className="py-4 px-2">
-                      <span
-                        className={`inline-block px-2.5 py-1 rounded-full text-[10px] font-label font-bold uppercase ${
-                          (ord as any).paymentStatus === "Paid"
-                            ? "bg-emerald-100 text-emerald-900"
-                            : (ord as any).paymentStatus === "Cancelled"
-                            ? "bg-red-100 text-red-900"
-                            : "bg-amber-100 text-amber-900"
-                        }`}
-                      >
-                        {(ord as any).paymentStatus || "Pending"}
-                      </span>
+                      <div className="flex flex-col items-start gap-1">
+                        <span
+                          className={`inline-block px-2.5 py-1 rounded-full text-[10px] font-label font-bold uppercase ${
+                            ord.paymentStatus === "Paid"
+                              ? "bg-emerald-100 text-emerald-900"
+                              : ord.paymentStatus === "Test"
+                              ? "bg-purple-100 text-purple-900"
+                              : ord.paymentStatus === "Cancelled" || ord.paymentStatus === "Failed"
+                              ? "bg-red-100 text-red-900"
+                              : ord.paymentStatus === "Abandoned"
+                              ? "bg-neutral-200 text-neutral-700"
+                              : "bg-amber-100 text-amber-900"
+                          }`}
+                        >
+                          {ord.paymentStatus || "Pending"}
+                        </span>
+                        {ord.paymentMethod === "Cash on Delivery" && (
+                          <span className="inline-block px-2 py-0.5 rounded-md text-[9px] font-label font-semibold uppercase bg-neutral-100 text-neutral-700 border border-neutral-200">
+                            Cash on Delivery
+                          </span>
+                        )}
+                      </div>
                     </td>
                     <td className="py-4 px-2">
                       {/* Interactive Workflow Status Dropdown */}
@@ -419,8 +464,13 @@ export default function AdminDashboardPage() {
               <span className="text-[10px] text-[#C8A46B] uppercase tracking-[0.25em] font-semibold block">
                 HAUTE COUTURE ORDER RECEIPT
               </span>
-              <h2 className="text-2xl font-serif-luxury uppercase tracking-wider font-light text-neutral-900">
-                ORDER #{selectedOrder.orderNumber}
+              <h2 className="text-2xl font-serif-luxury uppercase tracking-wider font-light text-neutral-900 flex items-center gap-3">
+                <span>ORDER #{selectedOrder.orderNumber}</span>
+                {isTestOrder(selectedOrder) && (
+                  <span className="inline-block px-2.5 py-1 rounded-full text-[10px] font-label font-bold uppercase bg-purple-100 text-purple-900">
+                    TEST ORDER
+                  </span>
+                )}
               </h2>
               <p className="text-xs text-neutral-500">Placed on {selectedOrder.date}</p>
             </div>

@@ -20,7 +20,7 @@ export const SHIPPING_METHODS: Record<ShippingMethodId, ShippingMethod> = {
     name: "Standard Surface Courier",
     description: "Insured surface cargo dispatch (3 - 5 business days)",
     price: 25,
-    freeThreshold: 300,
+    freeThreshold: 5999,
     estDaysMin: 3,
     estDaysMax: 5,
     carrierDefault: "Delhivery Surface Express",

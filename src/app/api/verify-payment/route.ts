@@ -50,7 +50,13 @@ export async function POST(req: NextRequest) {
       );
     }
   } catch (error: any) {
-    console.error("Error verifying Razorpay payment:", error);
+    const cause = error?.cause;
+    console.error("Error verifying Razorpay payment:", {
+      message: error?.message,
+      causeCode: cause?.code,
+      causeMessage: cause?.message,
+      causeHostname: cause?.hostname,
+    });
     return NextResponse.json(
       { success: false, error: error?.message || "Payment verification failed" },
       { status: 500 }

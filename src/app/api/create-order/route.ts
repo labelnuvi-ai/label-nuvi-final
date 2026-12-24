@@ -1,5 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import Razorpay from "razorpay";
+import { calculateServerOrderPricing } from "@/lib/checkout/serverPricing";
+
+export async function GET() {
+  const available = Boolean(
+    process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET
+  );
+  return NextResponse.json({ available });
+}
 
 export async function POST(req: NextRequest) {
   try {
@@ -14,17 +22,9 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json();
-    const amountNum = body.amount || body.total;
+    const pricing = await calculateServerOrderPricing(body?.items);
 
-    if (!amountNum || typeof amountNum !== "number" || amountNum <= 0) {
-      return NextResponse.json(
-        { error: "Invalid or missing amount" },
-        { status: 400 }
-      );
-    }
-
-    const amountInPaise = Math.round(amountNum * 100);
-    if (amountInPaise < 100) {
+    if (pricing.amountInPaise < 100) {
       return NextResponse.json(
         { error: "Amount must be at least 100 paise (1 INR)" },
         { status: 400 }
@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
     });
 
     const order = await razorpay.orders.create({
-      amount: amountInPaise,
+      amount: pricing.amountInPaise,
       currency: "INR",
       receipt: `rcpt_${crypto.randomUUID().slice(0, 8)}`,
     });
@@ -51,7 +51,13 @@ export async function POST(req: NextRequest) {
       status: order.status,
     });
   } catch (error: any) {
-    console.error("Error creating Razorpay order:", error);
+    const cause = error?.cause;
+    console.error("Error creating Razorpay order:", {
+      message: error?.message,
+      causeCode: cause?.code,
+      causeMessage: cause?.message,
+      causeHostname: cause?.hostname,
+    });
     const statusCode = error?.statusCode || error?.status || 500;
     return NextResponse.json(
       { error: error?.message || "Failed to create Razorpay order" },

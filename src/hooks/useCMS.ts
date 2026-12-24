@@ -16,7 +16,7 @@ export const DEFAULT_CMS: CMSData = {
   heroBadge: "ATELIER COUTURE • SPRING/SUMMER",
   heroCtaText: "DISCOVER CATALOGUE",
   heroCtaLink: "/shop",
-  announcementBar: "COMPLIMENTARY EXPRESS SHIPPING ON ORDERS ABOVE ₹300",
+  announcementBar: "FREE SHIPPING ON ORDERS ABOVE ₹5999",
 };
 
 export function useCMS() {

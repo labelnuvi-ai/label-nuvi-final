@@ -44,9 +44,9 @@ export interface Product {
   images: string[];
   colors: ProductColor[];
   sizes: ProductSize[];
-  categoryId: string;
+  categoryId?: string | null;
   categoryName: string;
-  collectionId?: string;
+  collectionId?: string | null;
   collectionName?: string;
   rating: number;
   reviewsCount: number;
@@ -130,7 +130,7 @@ export interface Order {
   id: string;
   orderNumber: string;
   date: string;
-  status: "Pending" | "Paid" | "Processing" | "Packed" | "Shipped" | "Delivered" | "Cancelled";
+  status: "Pending" | "Paid" | "Processing" | "Packed" | "Shipped" | "Delivered" | "Cancelled" | "Abandoned";
   items: OrderItem[];
   subtotal: number;
   discount: number;
@@ -139,7 +139,7 @@ export interface Order {
   total: number;
   shippingAddress: UserAddress;
   paymentMethod: string;
-  paymentStatus?: "Pending" | "Paid" | "Failed" | "Cancelled";
+  paymentStatus?: "Pending" | "Paid" | "Failed" | "Cancelled" | "Test" | "Abandoned";
   paymentId?: string | null;
   razorpayOrderId?: string | null;
   razorpayPaymentId?: string | null;

@@ -216,8 +216,8 @@ export function useProducts() {
     if (productData.isBestseller !== undefined) dbRow.is_bestseller = productData.isBestseller;
     if (productData.isSoldOut !== undefined) dbRow.is_sold_out = productData.isSoldOut;
     if (productData.isActive !== undefined) dbRow.is_active = productData.isActive;
-    if (productData.categoryId !== undefined) dbRow.category_id = productData.categoryId;
-    if (productData.collectionId !== undefined) dbRow.collection_id = productData.collectionId;
+    if (productData.categoryId !== undefined) dbRow.category_id = productData.categoryId || null;
+    if (productData.collectionId !== undefined) dbRow.collection_id = productData.collectionId || null;
     if (productData.imageUrl !== undefined) dbRow.image_url = productData.imageUrl;
 
     const { data, error } = await supabase
@@ -294,7 +294,7 @@ export function useProducts() {
 
   const addCategory = async (catData: Partial<Category>) => {
     const supabase = createClient();
-    const id = catData.id || "cat-" + Date.now();
+    const id = catData.id || crypto.randomUUID();
     const now = new Date().toISOString();
 
     const dbRow = {
@@ -368,7 +368,7 @@ export function useProducts() {
 
   const addCollection = async (colData: Partial<Collection>) => {
     const supabase = createClient();
-    const id = colData.id || "col-" + Date.now();
+    const id = colData.id || crypto.randomUUID();
     const now = new Date().toISOString();
 
     const dbRow = {

@@ -4,22 +4,6 @@ import { Coupon } from "@/types";
 
 export const INITIAL_COUPONS: Coupon[] = [
   {
-    id: "cpn-nuvi99",
-    code: "NUVI99",
-    discountType: "percentage",
-    discountValue: 99,
-    discountPercent: 99,
-    minPurchase: 0,
-    minSpend: 0,
-    maxDiscount: null,
-    status: "Active",
-    validFrom: "2026-01-01",
-    validUntil: "2030-12-31",
-    usageLimit: 10000,
-    usedCount: 0,
-    description: "99% Off Order Total",
-  },
-  {
     id: "cpn-nuvi15",
     code: "NUVI15",
     discountType: "percentage",
@@ -201,38 +185,6 @@ export const useCouponStore = create<CouponState>()(
           found = INITIAL_COUPONS.find(
             (c) => c.code.trim().toUpperCase() === cleanCode
           );
-        }
-
-        // 3. Dynamic pattern match for codes like NUVI15, NUVI20, NUVI99, SAVE20, OFF10, 20OFF
-        if (!found) {
-          const match =
-            cleanCode.match(/^NUVI(\d+)$/i) ||
-            cleanCode.match(/^SAVE(\d+)$/i) ||
-            cleanCode.match(/^OFF(\d+)$/i) ||
-            cleanCode.match(/^PROMO(\d+)$/i) ||
-            cleanCode.match(/^(\d+)OFF$/i);
-
-          if (match) {
-            const val = parseInt(match[1], 10);
-            if (val > 0 && val <= 99) {
-              found = {
-                id: `cpn-${cleanCode.toLowerCase()}`,
-                code: cleanCode,
-                discountType: "percentage",
-                discountValue: val,
-                discountPercent: val,
-                minPurchase: 0,
-                minSpend: 0,
-                maxDiscount: null,
-                status: "Active",
-                validFrom: "2026-01-01",
-                validUntil: "2030-12-31",
-                usageLimit: 10000,
-                usedCount: 0,
-                description: `${val}% Off Order Total`,
-              };
-            }
-          }
         }
 
         return found;
