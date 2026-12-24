@@ -78,92 +78,102 @@ export function Header() {
       <header
         className={`sticky top-0 z-40 transition-all duration-700 ${
           isScrolled
-            ? "glass-header shadow-luxury-xs py-3 sm:py-4"
-            : "bg-[#FAF8F5]/90 backdrop-blur-md py-4 sm:py-6"
+            ? "glass-header shadow-luxury-xs py-3 sm:py-3.5"
+            : "bg-[#FAF8F5]/90 backdrop-blur-md py-4 sm:py-5"
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-16 flex items-center justify-between">
-          {/* Left Navigation */}
-          <div className="flex items-center space-x-8">
-            <button
-              onClick={() => setIsMobileNavOpen(true)}
-              className="lg:hidden p-1 text-[#1A1A1A] hover:text-[#C8A46B] transition-colors focus:outline-none"
-              aria-label="Open menu"
-            >
-              <Menu className="w-5 h-5 stroke-[1]" />
-            </button>
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-16 space-y-0 lg:space-y-3">
+          {/* Top Row: Mobile Menu / Spacer | Centered Logo | Right Icons */}
+          <div className="flex items-center justify-between">
+            <div className="flex items-center lg:flex-1">
+              <button
+                onClick={() => setIsMobileNavOpen(true)}
+                className="lg:hidden p-1 text-[#1A1A1A] hover:text-[#C8A46B] transition-colors focus:outline-none"
+                aria-label="Open menu"
+              >
+                <Menu className="w-5 h-5 stroke-[1]" />
+              </button>
+            </div>
 
-            <nav className="hidden lg:flex items-center space-x-12 text-[13px] font-label font-bold tracking-[0.22em] uppercase text-[#1A1A1A]">
-              {collections.map((link) => (
-                <Link
-                  key={link.name}
-                  href={link.href}
-                  className={`hover:text-[#C8A46B] transition-colors relative py-1 ${
-                    pathname === link.href ? "text-[#1A1A1A] font-extrabold" : "text-[#1A1A1A]/70"
-                  }`}
-                >
-                  {link.name}
-                  {pathname === link.href && (
-                    <motion.div
-                      layoutId="navUnderline"
-                      className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-[#1A1A1A]"
-                    />
-                  )}
-                </Link>
-              ))}
-              <Link href="/shop" className="text-[#1A1A1A]/70 hover:text-[#C8A46B] transition-colors py-1">Catalog</Link>
-            </nav>
-          </div>
-
-          {/* Center Brandmark */}
-          <Link href="/" className="text-center group shrink-0">
-            <span className="text-lg sm:text-3xl lg:text-5xl font-serif-luxury tracking-[0.15em] sm:tracking-[0.35em] lg:tracking-[0.5em] text-[#1A1A1A] font-medium uppercase transition-transform duration-700 group-hover:scale-[1.02] block pl-[0.15em] sm:pl-[0.35em] lg:pl-[0.5em] whitespace-nowrap">
-              LABEL NUVI
-            </span>
-          </Link>
-
-          {/* Right Icons */}
-          <div className="flex items-center space-x-3 sm:space-x-6">
-            <button
-              onClick={openSearch}
-              className="p-1 text-[#1A1A1A] hover:text-[#C8A46B] transition-colors"
-              aria-label="Search"
-            >
-              <Search className="w-4 h-4 stroke-[1.2]" />
-            </button>
-
-            <Link
-              href="/account"
-              className="hidden sm:block p-1 text-[#1A1A1A] hover:text-[#C8A46B] transition-colors"
-              aria-label="Account"
-            >
-              <User className="w-4 h-4 stroke-[1.2]" />
-            </Link>
-
-            <Link
-              href="/account/wishlist"
-              className="p-1 text-[#1A1A1A] hover:text-[#C8A46B] transition-colors relative"
-              aria-label="Wishlist"
-            >
-              <Heart className="w-4 h-4 stroke-[1.2]" />
-              {wishlistIds.length > 0 && (
-                <span className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-[#1A1A1A] text-[#FAF8F5] text-[7px] font-label font-bold rounded-full flex items-center justify-center">
-                  {wishlistIds.length}
-                </span>
-              )}
-            </Link>
-
-            <button
-              onClick={openCart}
-              className="p-1 text-[#1A1A1A] hover:text-[#C8A46B] transition-colors relative flex items-center"
-              aria-label="Open Bag"
-            >
-              <ShoppingBag className="w-4 h-4 stroke-[1.2]" />
-              <span className="ml-1 text-[10px] font-label font-medium text-[#1A1A1A]">
-                ({itemCount})
+            {/* Center Brandmark */}
+            <Link href="/" className="text-center group shrink-0">
+              <span className="text-lg sm:text-3xl lg:text-4xl font-serif-luxury tracking-[0.15em] sm:tracking-[0.35em] lg:tracking-[0.45em] text-[#1A1A1A] font-medium uppercase transition-transform duration-700 group-hover:scale-[1.02] block pl-[0.15em] sm:pl-[0.35em] lg:pl-[0.45em] whitespace-nowrap">
+                LABEL NUVI
               </span>
-            </button>
+            </Link>
+
+            {/* Right Icons */}
+            <div className="flex items-center justify-end space-x-3 sm:space-x-6 lg:flex-1">
+              <button
+                onClick={openSearch}
+                className="p-1 text-[#1A1A1A] hover:text-[#C8A46B] transition-colors"
+                aria-label="Search"
+              >
+                <Search className="w-4 h-4 stroke-[1.2]" />
+              </button>
+
+              <Link
+                href="/account"
+                className="hidden sm:block p-1 text-[#1A1A1A] hover:text-[#C8A46B] transition-colors"
+                aria-label="Account"
+              >
+                <User className="w-4 h-4 stroke-[1.2]" />
+              </Link>
+
+              <Link
+                href="/account/wishlist"
+                className="p-1 text-[#1A1A1A] hover:text-[#C8A46B] transition-colors relative"
+                aria-label="Wishlist"
+              >
+                <Heart className="w-4 h-4 stroke-[1.2]" />
+                {wishlistIds.length > 0 && (
+                  <span className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-[#1A1A1A] text-[#FAF8F5] text-[7px] font-label font-bold rounded-full flex items-center justify-center">
+                    {wishlistIds.length}
+                  </span>
+                )}
+              </Link>
+
+              <button
+                onClick={openCart}
+                className="p-1 text-[#1A1A1A] hover:text-[#C8A46B] transition-colors relative flex items-center"
+                aria-label="Open Bag"
+              >
+                <ShoppingBag className="w-4 h-4 stroke-[1.2]" />
+                <span className="ml-1 text-[10px] font-label font-medium text-[#1A1A1A]">
+                  ({itemCount})
+                </span>
+              </button>
+            </div>
           </div>
+
+          {/* Desktop Second Row: Centered Single-Line Navigation */}
+          <nav className="hidden lg:flex items-center justify-center space-x-10 text-[12px] font-label font-bold tracking-[0.22em] uppercase text-[#1A1A1A] pt-1 border-t border-neutral-200/50">
+            {collections.map((link) => (
+              <Link
+                key={link.name}
+                href={link.href}
+                className={`whitespace-nowrap hover:text-[#C8A46B] transition-colors relative py-1 ${
+                  pathname === link.href ? "text-[#1A1A1A] font-extrabold" : "text-[#1A1A1A]/70"
+                }`}
+              >
+                {link.name}
+                {pathname === link.href && (
+                  <motion.div
+                    layoutId="navUnderline"
+                    className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-[#1A1A1A]"
+                  />
+                )}
+              </Link>
+            ))}
+            <Link
+              href="/shop"
+              className={`whitespace-nowrap hover:text-[#C8A46B] transition-colors relative py-1 ${
+                pathname === "/shop" ? "text-[#1A1A1A] font-extrabold" : "text-[#1A1A1A]/70"
+              }`}
+            >
+              Catalog
+            </Link>
+          </nav>
         </div>
       </header>
 

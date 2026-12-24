@@ -1,7 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import Image from "next/image";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Heart, Plus, Check } from "lucide-react";
 import { motion } from "framer-motion";
@@ -16,14 +15,38 @@ interface ProductCardProps {
 
 export function ProductCard({ product }: ProductCardProps) {
   const [isHovered, setIsHovered] = useState(false);
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [addedSuccess, setAddedSuccess] = useState(false);
 
   const addItem = useCartStore((s) => s.addItem);
   const { toggleWishlist, isInWishlist } = useWishlistStore();
 
   const isLiked = isInWishlist(product.id);
-  const mainImage = product.imageUrl || (product.images && product.images[0]) || "/images/product-dress-front.jpg";
-  const secondaryImage = (product.images && product.images[1]) ? product.images[1] : mainImage;
+  const images =
+    product.images && product.images.length > 0
+      ? product.images
+      : [product.imageUrl || "/images/product-dress-front.jpg"];
+  const hasMultipleImages = images.length > 1;
+
+  useEffect(() => {
+    if (!isHovered || !hasMultipleImages) return;
+
+    const timer = setInterval(() => {
+      setActiveImageIndex((prev) => (prev + 1) % images.length);
+    }, 4000);
+
+    return () => clearInterval(timer);
+  }, [isHovered, hasMultipleImages, images.length]);
+
+  const handleMouseEnter = () => {
+    if (!hasMultipleImages) return;
+    setIsHovered(true);
+  };
+
+  const handleMouseLeave = () => {
+    setIsHovered(false);
+    setActiveImageIndex(0);
+  };
 
   const handleQuickAdd = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -32,34 +55,39 @@ export function ProductCard({ product }: ProductCardProps) {
     setAddedSuccess(true);
   };
 
-  console.log("IMAGE URL:", product.imageUrl);
-
   return (
     <motion.div
       initial={{ opacity: 0, y: 15 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-50px" }}
       transition={{ duration: 1, ease: LUXURY_EASE }}
-      className="group relative flex flex-col bg-white rounded-[20px] overflow-hidden border border-neutral-200/40 shadow-luxury-xs hover:shadow-luxury-md transition-all duration-700"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
+      className="group relative flex flex-col bg-white rounded-[20px] overflow-hidden border border-neutral-200/40 shadow-luxury-xs hover:shadow-luxury-md transition-all duration-700 cursor-pointer"
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
     >
+      {/* Full-card clickable link (kept separate from action buttons) */}
+      <Link
+        href={`/product/${product.slug}`}
+        className="absolute inset-0 z-10"
+        aria-label={product.name}
+      />
+
       {/* 4/5 Aspect Ratio Editorial Photography Frame */}
-      <Link href={`/product/${product.slug}`} className="relative aspect-[4/5] w-full bg-[#FAF8F5] overflow-hidden block">
-        <motion.div
-          animate={{ scale: isHovered ? 1.025 : 1 }}
-          transition={{ duration: 0.8, ease: LUXURY_EASE }}
-          className="relative w-full h-full"
-        >
+      <div className="relative aspect-[4/5] w-full bg-[#FAF8F5] overflow-hidden">
+        {images.map((src, idx) => (
           <img
-            src={isHovered ? secondaryImage : mainImage}
+            key={`${product.id}-img-${idx}`}
+            src={src}
             alt={product.name}
-            className="w-full h-full object-cover transition-all duration-500"
+            className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ease-in-out ${
+              idx === activeImageIndex ? "opacity-100" : "opacity-0"
+            }`}
           />
-        </motion.div>
+        ))}
 
         {/* Wishlist Heart */}
         <button
+          type="button"
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
@@ -72,24 +100,23 @@ export function ProductCard({ product }: ProductCardProps) {
             className={`w-3.5 h-3.5 stroke-[1.2] transition-colors ${isLiked ? "fill-[#1A1A1A] text-[#1A1A1A]" : "text-[#1A1A1A]"}`}
           />
         </button>
-      </Link>
+      </div>
 
       {/* Meta Info */}
       <div className="p-4 bg-white flex items-center justify-between">
-        <div>
-          <Link href={`/product/${product.slug}`}>
-            <h3 className="text-sm font-serif-luxury font-medium text-[#1A1A1A] group-hover:text-[#C8A46B] transition-colors truncate tracking-wide">
-              {product.name}
-            </h3>
-          </Link>
+        <div className="min-w-0 pr-2">
+          <h3 className="text-sm font-serif-luxury font-medium text-[#1A1A1A] group-hover:text-[#C8A46B] transition-colors truncate tracking-wide">
+            {product.name}
+          </h3>
           <div className="text-[11px] font-label font-semibold text-[#1A1A1A] mt-0.5">
             ₹{(product.salePrice || product.price).toFixed(2)}
           </div>
         </div>
 
         <button
+          type="button"
           onClick={handleQuickAdd}
-          className="w-7 h-7 rounded-full bg-[#FAF8F5] text-[#1A1A1A] hover:bg-[#1A1A1A] hover:text-[#FAF8F5] transition-colors flex items-center justify-center shrink-0"
+          className="relative z-20 w-7 h-7 rounded-full bg-[#FAF8F5] text-[#1A1A1A] hover:bg-[#1A1A1A] hover:text-[#FAF8F5] transition-colors flex items-center justify-center shrink-0"
           aria-label="Quick add"
         >
           {addedSuccess ? <Check className="w-3.5 h-3.5 text-green-600" /> : <Plus className="w-3.5 h-3.5 stroke-[1.5]" />}

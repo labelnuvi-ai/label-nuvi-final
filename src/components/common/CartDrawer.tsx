@@ -31,7 +31,7 @@ export function CartDrawer() {
   const discount = getDiscountAmount();
   const shipping = getShippingFee();
   const total = getTotal();
-  const freeShippingThreshold = 300;
+  const freeShippingThreshold = 5999;
   const progressToFreeShipping = Math.min(100, (subtotal / freeShippingThreshold) * 100);
   const remainingForFreeShipping = Math.max(0, freeShippingThreshold - subtotal);
 
@@ -89,7 +89,7 @@ export function CartDrawer() {
               {remainingForFreeShipping > 0 ? (
                 <div className="space-y-2">
                   <div className="flex justify-between items-center text-[10px] uppercase tracking-[0.2em] text-[#C8A46B]">
-                    <span>ADD ₹{remainingForFreeShipping.toFixed(2)} FOR COMPLIMENTARY EXPRESS SHIPPING</span>
+                    <span>ADD ₹{remainingForFreeShipping.toFixed(2)} FOR FREE SHIPPING</span>
                     <Sparkles className="w-3.5 h-3.5" />
                   </div>
                   <div className="w-full h-1 bg-neutral-800 rounded-full overflow-hidden">
@@ -102,7 +102,7 @@ export function CartDrawer() {
               ) : (
                 <div className="flex items-center space-x-2 text-[#C8A46B] text-center justify-center font-medium uppercase tracking-[0.2em] text-[10px]">
                   <Sparkles className="w-3.5 h-3.5" />
-                  <span>COMPLIMENTARY EXPRESS SHIPPING UNLOCKED</span>
+                  <span>FREE SHIPPING UNLOCKED</span>
                 </div>
               )}
             </div>
@@ -183,41 +183,7 @@ export function CartDrawer() {
             {/* Summary & Checkout Button */}
             {items.length > 0 && (
               <div className="p-6 bg-[#FFFFFF] border-t border-neutral-200 space-y-4 shadow-luxury-lg">
-                <div>
-                  {appliedCoupon ? (
-                    <div className="flex items-center justify-between p-3 bg-[#FAF8F5] border border-[#C8A46B]/50 rounded-xl text-xs text-[#1A1A1A]">
-                      <div className="flex items-center space-x-2">
-                        <Tag className="w-3.5 h-3.5 text-[#C8A46B]" />
-                        <span className="font-label font-semibold uppercase">{appliedCoupon.code} APPLIED</span>
-                      </div>
-                      <button
-                        onClick={removeCoupon}
-                        className="text-[11px] font-label text-neutral-500 hover:text-black underline"
-                      >
-                        Remove
-                      </button>
-                    </div>
-                  ) : (
-                    <form onSubmit={handleApplyCoupon} className="flex">
-                      <input
-                        type="text"
-                        value={couponCode}
-                        onChange={(e) => setCouponCode(e.target.value)}
-                        placeholder="PROMO CODE (e.g. NUVI15)"
-                        className="bg-[#FAF8F5] text-xs font-label px-4 py-2.5 w-full rounded-l-full border border-neutral-300 focus:outline-none focus:border-black uppercase tracking-wider"
-                      />
-                      <button
-                        type="submit"
-                        className="bg-[#1A1A1A] text-white text-xs font-label uppercase tracking-widest px-5 font-semibold rounded-r-full hover:bg-[#C8A46B] transition-colors shrink-0"
-                      >
-                        Apply
-                      </button>
-                    </form>
-                  )}
-                  {couponError && (
-                    <p className="text-[10px] font-label text-red-600 mt-1">{couponError}</p>
-                  )}
-                </div>
+                {/* Promo Coupon Form temporarily disabled */}
 
                 <div className="space-y-2 text-xs font-label text-[#706C66] tracking-wider">
                   <div className="flex justify-between">

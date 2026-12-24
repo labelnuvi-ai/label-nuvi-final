@@ -95,32 +95,33 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-[80vh] grid grid-cols-1 lg:grid-cols-12 max-w-6xl mx-auto my-12 px-6 gap-12 font-sans">
+    <div className="grid grid-cols-1 lg:grid-cols-12 max-w-5xl mx-auto my-4 lg:my-6 px-4 sm:px-6 gap-6 lg:gap-10 font-sans items-stretch">
       {/* Left Lookbook Image (6 cols) */}
-      <div className="hidden lg:block lg:col-span-6 relative rounded-[24px] overflow-hidden bg-neutral-900 min-h-[500px] shadow-luxury-lg">
+      <div className="hidden lg:block lg:col-span-6 relative rounded-[24px] overflow-hidden bg-[#FAF8F5] min-h-[480px] shadow-luxury-lg">
         <Image
-          src="/images/hero-portrait.jpg"
-          alt="LABEL NUVI Atelier Paris"
+          src="/images/login-portrait.jpg"
+          alt="LABEL NUVI Atelier"
           fill
-          className="object-cover brightness-75"
+          priority
+          className="object-cover object-top"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent flex flex-col justify-end p-10 text-white space-y-2">
+        <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/60 to-transparent flex flex-col justify-end p-8 text-white space-y-1">
           <span className="text-[10px] font-label uppercase tracking-[0.3em] text-[#C8A46B] font-semibold">
             LABEL NUVI ATELIER
           </span>
-          <h2 className="text-3xl font-serif-luxury font-light uppercase tracking-wider leading-none">
+          <h2 className="text-2xl font-serif-luxury font-light uppercase tracking-wider leading-none">
             CLIENT CONCIERGE
           </h2>
         </div>
       </div>
 
       {/* Right Login/Signup Form (6 cols) */}
-      <div className="lg:col-span-6 flex flex-col justify-center bg-white p-8 sm:p-12 rounded-[24px] border border-neutral-200/50 shadow-luxury-xs space-y-8">
-        <div className="space-y-2">
+      <div className="lg:col-span-6 flex flex-col justify-center bg-white p-6 sm:p-8 rounded-[24px] border border-neutral-200/50 shadow-luxury-xs space-y-5">
+        <div className="space-y-1">
           <span className="text-[10px] font-label uppercase tracking-[0.3em] text-[#706C66] font-semibold block">
             ATELIER ACCESS
           </span>
-          <h1 className="text-3xl font-serif-luxury font-light uppercase tracking-wider text-[#1a1a1a]">
+          <h1 className="text-2xl sm:text-3xl font-serif-luxury font-light uppercase tracking-wider text-[#1a1a1a]">
             {isSignUp ? "CREATE ACCOUNT" : "MEMBER LOGIN"}
           </h1>
         </div>
@@ -129,7 +130,7 @@ export default function LoginPage() {
         <button
           onClick={handleGoogleLogin}
           disabled={isSubmitting}
-          className="w-full bg-[#FAF8F5] text-[#1a1a1a] border border-neutral-200 py-3.5 px-6 rounded-full text-xs font-label uppercase tracking-wider font-semibold flex items-center justify-center space-x-3 hover:border-black transition-colors disabled:opacity-50"
+          className="w-full bg-[#FAF8F5] text-[#1a1a1a] border border-neutral-200 py-3 px-6 rounded-full text-xs font-label uppercase tracking-wider font-semibold flex items-center justify-center space-x-3 hover:border-black transition-colors disabled:opacity-50"
         >
           <svg className="w-4 h-4" viewBox="0 0 24 24">
             <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
@@ -158,11 +159,11 @@ export default function LoginPage() {
           </div>
         )}
 
-        <form onSubmit={handleAuth} className="space-y-4">
+        <form onSubmit={handleAuth} className="space-y-3.5">
           {isSignUp && (
             <>
               <div>
-                <label className="text-[10px] font-label uppercase tracking-wider text-[#706C66] block mb-2">
+                <label className="text-[10px] font-label uppercase tracking-wider text-[#706C66] block mb-1.5">
                   Full Name
                 </label>
                 <div className="relative">
@@ -173,13 +174,13 @@ export default function LoginPage() {
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Victoria Sterling"
-                    className="bg-[#FAF8F5] text-xs font-label pl-12 pr-4 py-4 w-full rounded-full border border-neutral-200 focus:outline-none focus:border-[#1a1a1a]"
+                    className="bg-[#FAF8F5] text-xs font-label pl-12 pr-4 py-3 w-full rounded-full border border-neutral-200 focus:outline-none focus:border-[#1a1a1a]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-[10px] font-label uppercase tracking-wider text-[#706C66] block mb-2">
+                <label className="text-[10px] font-label uppercase tracking-wider text-[#706C66] block mb-1.5">
                   Phone Number
                 </label>
                 <div className="relative">
@@ -190,7 +191,7 @@ export default function LoginPage() {
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="+91 98765 43210"
-                    className="bg-[#FAF8F5] text-xs font-label pl-12 pr-4 py-4 w-full rounded-full border border-neutral-200 focus:outline-none focus:border-[#1a1a1a]"
+                    className="bg-[#FAF8F5] text-xs font-label pl-12 pr-4 py-3 w-full rounded-full border border-neutral-200 focus:outline-none focus:border-[#1a1a1a]"
                   />
                 </div>
               </div>
@@ -198,7 +199,7 @@ export default function LoginPage() {
           )}
 
           <div>
-            <label className="text-[10px] font-label uppercase tracking-wider text-[#706C66] block mb-2">
+            <label className="text-[10px] font-label uppercase tracking-wider text-[#706C66] block mb-1.5">
               Email Address
             </label>
             <div className="relative">
@@ -209,13 +210,13 @@ export default function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="name@domain.com"
-                className="bg-[#FAF8F5] text-xs font-label pl-12 pr-4 py-4 w-full rounded-full border border-neutral-200 focus:outline-none focus:border-[#1a1a1a]"
+                className="bg-[#FAF8F5] text-xs font-label pl-12 pr-4 py-3 w-full rounded-full border border-neutral-200 focus:outline-none focus:border-[#1a1a1a]"
               />
             </div>
           </div>
 
           <div>
-            <label className="text-[10px] font-label uppercase tracking-wider text-[#706C66] block mb-2">
+            <label className="text-[10px] font-label uppercase tracking-wider text-[#706C66] block mb-1.5">
               Password
             </label>
             <div className="relative">
@@ -226,7 +227,7 @@ export default function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="bg-[#FAF8F5] text-xs font-label pl-12 pr-4 py-4 w-full rounded-full border border-neutral-200 focus:outline-none focus:border-[#1a1a1a]"
+                className="bg-[#FAF8F5] text-xs font-label pl-12 pr-4 py-3 w-full rounded-full border border-neutral-200 focus:outline-none focus:border-[#1a1a1a]"
               />
             </div>
           </div>
@@ -234,7 +235,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full bg-[#1a1a1a] text-white text-xs font-label uppercase tracking-[0.2em] py-4 font-semibold rounded-full hover:bg-[#C8A46B] transition-colors flex items-center justify-center space-x-2 shadow-luxury-md disabled:opacity-50"
+            className="w-full bg-[#1a1a1a] text-white text-xs font-label uppercase tracking-[0.2em] py-3.5 font-semibold rounded-full hover:bg-[#C8A46B] transition-colors flex items-center justify-center space-x-2 shadow-luxury-md disabled:opacity-50"
           >
             <span>{isSignUp ? "CREATE ACCOUNT" : "SIGN IN"}</span>
             <ArrowRight className="w-4 h-4 stroke-[1.2]" />
